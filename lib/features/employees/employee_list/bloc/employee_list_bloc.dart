@@ -38,9 +38,19 @@ class EmployeeListBloc extends Bloc<EmployeeListEvent, EmployeeListState> {
     Emitter<EmployeeListState> emit, {
     bool isRefresh = false,
   }) async {
+    String? errorMessage;
+
     try {
       final employees = await _employeeRepository.fetchEmployees();
-      final departments = _extractDepartments(employees);
+
+      final uniqueDepartments = employees
+          .map((e) => e.department.trim())
+          .where((dept) => dept.isNotEmpty)
+          .toSet()
+          .toList()
+        ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+      final departments = [AppStrings.allDepartments, ...uniqueDepartments];
+
       final activeDepartment = departments.contains(state.selectedDepartment)
           ? state.selectedDepartment
           : AppStrings.allDepartments;
@@ -61,27 +71,22 @@ class EmployeeListBloc extends Bloc<EmployeeListEvent, EmployeeListState> {
           errorMessage: '',
         ),
       );
+      return;
     } on ApiException catch (e) {
       debugPrint('EmployeeListBloc ApiException: ${e.message}');
-      _emitError(emit, e.message, isRefresh: isRefresh);
+      errorMessage = e.message;
     } catch (e, stackTrace) {
       debugPrint('EmployeeListBloc unexpected error: $e');
       debugPrint('$stackTrace');
-      _emitError(emit, AppStrings.genericError, isRefresh: isRefresh);
+      errorMessage = AppStrings.genericError;
     }
-  }
 
-  void _emitError(
-    Emitter<EmployeeListState> emit,
-    String message, {
-    required bool isRefresh,
-  }) {
+    // Keep existing list visible on a failed pull-to-refresh.
     if (isRefresh && state.allEmployees.isNotEmpty) {
-      // Keep existing list visible on a failed pull-to-refresh.
-      emit(state.copyWith(status: .loaded, errorMessage: message));
+      emit(state.copyWith(status: .loaded, errorMessage: errorMessage));
       return;
     }
-    emit(state.copyWith(status: .error, errorMessage: message));
+    emit(state.copyWith(status: .error, errorMessage: errorMessage));
   }
 
   void _onSearchChanged(
@@ -128,18 +133,6 @@ class EmployeeListBloc extends Bloc<EmployeeListEvent, EmployeeListState> {
         filteredEmployees: state.allEmployees,
       ),
     );
-  }
-
-  /// Derives unique, alphabetically sorted department labels from the API response.
-  List<String> _extractDepartments(List<EmployeeModel> employees) {
-    final unique = employees
-        .map((e) => e.department.trim())
-        .where((dept) => dept.isNotEmpty)
-        .toSet()
-        .toList()
-      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
-
-    return [AppStrings.allDepartments, ...unique];
   }
 
   /// Combines case-insensitive name search with department filtering locally.
