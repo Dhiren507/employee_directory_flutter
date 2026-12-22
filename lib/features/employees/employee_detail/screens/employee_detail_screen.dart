@@ -6,11 +6,21 @@ import 'package:employee_directory/core/widgets/common_back_button.dart';
 import 'package:employee_directory/features/employees/data/models/employee_model.dart';
 import 'package:employee_directory/features/employees/employee_detail/widgets/employee_info_tile.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class EmployeeDetailScreen extends StatelessWidget {
   final EmployeeModel employee;
 
   const EmployeeDetailScreen({super.key, required this.employee});
+
+  Future<void> _launchContactUri(BuildContext context, Uri uri) async {
+    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!launched && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text(AppStrings.launchContactError)),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -81,43 +91,55 @@ class EmployeeDetailScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Container(
+              clipBehavior: .antiAlias,
               decoration: BoxDecoration(
                 color: AppColors.bgCard,
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: AppColors.border),
               ),
-              child: Column(
-                children: [
-                  EmployeeInfoTile(
-                    icon: Icons.email_outlined,
-                    label: AppStrings.emailLabel,
-                    value: employee.email,
-                  ),
-                  const Divider(height: 1, indent: 70),
-                  EmployeeInfoTile(
-                    icon: Icons.phone_outlined,
-                    label: AppStrings.phoneLabel,
-                    value: employee.phone,
-                  ),
-                  const Divider(height: 1, indent: 70),
-                  EmployeeInfoTile(
-                    icon: Icons.business_outlined,
-                    label: AppStrings.companyLabel,
-                    value: employee.company.name,
-                  ),
-                  const Divider(height: 1, indent: 70),
-                  EmployeeInfoTile(
-                    icon: Icons.groups_outlined,
-                    label: AppStrings.departmentLabel,
-                    value: employee.department,
-                  ),
-                  const Divider(height: 1, indent: 70),
-                  EmployeeInfoTile(
-                    icon: Icons.work_outline_rounded,
-                    label: AppStrings.jobTitleLabel,
-                    value: employee.company.title,
-                  ),
-                ],
+              child: Material(
+                color: Colors.transparent,
+                child: Column(
+                  children: [
+                    EmployeeInfoTile(
+                      icon: Icons.email_outlined,
+                      label: AppStrings.emailLabel,
+                      value: employee.email,
+                      onTap: () => _launchContactUri(
+                        context,
+                        Uri(scheme: 'mailto', path: employee.email.trim()),
+                      ),
+                    ),
+                    const Divider(height: 1, indent: 70),
+                    EmployeeInfoTile(
+                      icon: Icons.phone_outlined,
+                      label: AppStrings.phoneLabel,
+                      value: employee.phone,
+                      onTap: () => _launchContactUri(
+                        context,
+                        Uri(scheme: 'tel', path: employee.phone.trim()),
+                      ),
+                    ),
+                    const Divider(height: 1, indent: 70),
+                    EmployeeInfoTile(
+                      icon: Icons.business_outlined,
+                      label: AppStrings.companyLabel,
+                      value: employee.company.name,
+                    ),
+                    const Divider(height: 1, indent: 70),
+                    EmployeeInfoTile(
+                      icon: Icons.groups_outlined,
+                      label: AppStrings.departmentLabel,
+                      value: employee.department,
+                    ),
+                    const Divider(height: 1, indent: 70),
+                    EmployeeInfoTile(
+                      icon: Icons.work_outline_rounded,
+                      label: AppStrings.jobTitleLabel,
+                      value: employee.company.title,
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

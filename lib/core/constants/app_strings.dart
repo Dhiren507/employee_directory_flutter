@@ -25,5 +25,6 @@ class AppStrings {
   static const String jobTitleLabel = 'Job Title';
 
   static const String notAvailable = 'Not provided';
+  static const String launchContactError = 'Could not open the app for this action.';
   static const String routeNotFound = 'Page not found';
 }

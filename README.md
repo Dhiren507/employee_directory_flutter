@@ -13,7 +13,7 @@ Built using a **feature-first layered architecture** with `flutter_bloc` (`Bloc`
 - **Pull-to-Refresh:** Reloads data from the API while keeping the existing list visible if refresh fails.
 - **Live Local Search:** Case-insensitive filtering by full name with zero extra API calls.
 - **Dynamic Department Filter:** Filter chips generated automatically from the fetched response (`All` + unique sorted departments). Search and department filters work together.
-- **Employee Detail Screen:** Large avatar, full name, email, phone, company name, department, and job title with a back button.
+- **Employee Detail Screen:** Large avatar, full name, email, phone, company name, department, and job title with a back button and tappable `mailto:` / `tel:` actions via `url_launcher`.
 
 ---
 
